@@ -1,0 +1,7 @@
+version: STSv1
+mode: enforce
+mx: mx01.hornetsecurity.com
+mx: mx02.hornetsecurity.com
+mx: mx03.hornetsecurity.com
+mx: mx04.hornetsecurity.com
+max_age: 86400
