@@ -1,7 +1,8 @@
 version: STSv1
 mode: enforce
-mx: mx01.hornetsecurity.com
-mx: mx02.hornetsecurity.com
-mx: mx03.hornetsecurity.com
-mx: mx04.hornetsecurity.com
+mx: ASPMX.L.GOOGLE.COM
+mx: ALT1.ASPMX.L.GOOGLE.COM
+mx: ALT2.ASPMX.L.GOOGLE.COM
+mx: ALT3.ASPMX.L.GOOGLE.COM
+mx: ALT4.ASPMX.L.GOOGLE.COM
 max_age: 86400
