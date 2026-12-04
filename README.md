@@ -88,4 +88,4 @@ Also validate the published configuration with an MTA-STS checker and periodical
 
 ## License
 
-The original template was created by [Julian Pawlowski](https://github.com/jpawlowski) and is licensed under the MIT License. See [LICENSE.md](LICENSE.md) in the upstream template for the original license terms.
+This project is based on the [MTA-STS template by Julian Pawlowski](https://github.com/jpawlowski/mta-sts.template), licensed under the MIT License. See the included [LICENSE.md](LICENSE.md).
