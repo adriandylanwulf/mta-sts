@@ -1,91 +1,129 @@
 # MTA-STS for adriandylanwulf.de
 
-This repository contains the MTA Strict Transport Security (MTA-STS) policy published at:
+Public MTA Strict Transport Security (MTA-STS) policy endpoint for **adriandylanwulf.de**, hosted as a static site with GitHub Pages.
 
-- https://mta-sts.adriandylanwulf.de/.well-known/mta-sts.txt
+- **Policy URL:** https://mta-sts.adriandylanwulf.de/.well-known/mta-sts.txt
+- **Project website:** https://mta-sts.adriandylanwulf.de/
+- **Source:** https://github.com/adriandylanwulf/mta-sts
 
-The site is intentionally static. It does not use a framework, database, server-side runtime, analytics, cookies, or application dependencies.
+## Purpose
 
-## Architecture
+MTA-STS allows sending mail servers to discover and enforce a policy for secure SMTP delivery to this domain. The policy requires STARTTLS and a valid publicly trusted certificate when connecting to the MX hosts listed in the policy.
 
-- **Source and version control:** GitHub (`main` branch)
-- **Static hosting:** Cloudflare Pages
-- **DNS:** managed by the existing external DNS provider
-- **Mail infrastructure:** managed separately; this project only publishes the MTA-STS policy
+This repository publishes the policy file only. It does not host mailboxes, process email, relay messages, or configure Google Workspace itself.
 
-The GitHub repository can remain private. Cloudflare Pages can deploy it through the GitHub integration when the Cloudflare GitHub App has access to this repository. The published policy URL itself must be publicly reachable over HTTPS.
+## Hosting architecture
 
-## Cloudflare Pages deployment
+| Component | Responsibility |
+| --- | --- |
+| GitHub repository | Public source of truth and version history |
+| GitHub Pages | Static HTTPS hosting |
+| External DNS provider | DNS records for the domain and mail |
+| Google Workspace | Mail service and inbound MX infrastructure |
 
-Create a Pages project and connect this repository:
+No Cloudflare Pages, server-side application, database, build framework, analytics, tracking scripts, cookies, or external frontend dependencies are required.
+
+## GitHub Pages configuration
+
+In **Settings → Pages**, configure:
 
 | Setting | Value |
 | --- | --- |
-| Project name | `adw-mta-sts` |
-| Production branch | `main` |
-| Framework preset | None |
-| Build command | Leave empty |
-| Build output directory | `.` |
-| Root directory | Repository root |
+| Source | Deploy from a branch |
+| Branch | `main` |
+| Folder | `/(root)` |
+| Custom domain | `mta-sts.adriandylanwulf.de` |
+| Enforce HTTPS | Enabled once the certificate is ready |
 
-This is a static site: no build step is required. Cloudflare Pages serves the files in the repository root.
+The repository must be public when using GitHub Free. GitHub Pages publishes the static content from the repository root; no build command is needed.
 
-After the first successful deployment, add the custom domain:
+The root-level `CNAME` file is set to the custom hostname. Keep it in the repository.
 
-`mta-sts.adriandylanwulf.de`
+## DNS configuration
 
-Complete the DNS record requested by Cloudflare at the existing DNS provider. For a Pages custom domain on an external DNS provider, this is normally a CNAME to the exact `*.pages.dev` hostname shown by Cloudflare. Do not change the domain's nameservers for this project.
+Keep DNS at the existing DNS provider. Do not change nameservers for GitHub Pages.
 
-Wait until Cloudflare reports the custom domain as active and its TLS certificate as ready before publishing or changing the MTA-STS discovery TXT record.
+After configuring the custom domain in GitHub Pages, create the DNS record requested by GitHub. For this subdomain, GitHub Pages normally uses:
 
-## Policy file
+| Type | Host / Name | Target |
+| --- | --- | --- |
+| CNAME | `mta-sts` | `adriandylanwulf.github.io` |
 
-The policy is stored at:
+Use the exact target shown in GitHub's Pages instructions if GitHub displays a different value. Remove conflicting A, AAAA, or CNAME records for the same hostname. Do not proxy the record through a CDN.
 
-`/.well-known/mta-sts.txt`
+Wait until GitHub Pages reports the custom domain as configured and the TLS certificate is ready. Then enable **Enforce HTTPS**.
 
-The current file lists Google Workspace MX hostnames. **Before enabling or changing enforcement, verify that every listed hostname matches the domain's currently published MX infrastructure and that all receiving MX hosts support SMTP STARTTLS with a publicly trusted certificate.** Do not add sending services or outbound SMTP hosts here; MTA-STS covers inbound delivery to this domain.
+## Current MTA-STS policy
 
-The policy currently uses `mode: enforce` and `max_age: 259200` (3 days). Keep enforcement only while the listed MX hosts are correct and tested.
+The policy file is `/.well-known/mta-sts.txt`. It currently contains the five legacy Google Workspace MX hostnames:
 
-## Updating the policy safely
+- `ASPMX.L.GOOGLE.COM`
+- `ALT1.ASPMX.L.GOOGLE.COM`
+- `ALT2.ASPMX.L.GOOGLE.COM`
+- `ALT3.ASPMX.L.GOOGLE.COM`
+- `ALT4.ASPMX.L.GOOGLE.COM`
 
-1. Edit `.well-known/mta-sts.txt` and commit the change to `main`.
-2. Wait for the Cloudflare Pages deployment to finish.
-3. Fetch and verify the exact public URL over HTTPS. It must return HTTP 200 without a redirect and contain the complete policy.
-4. Only after the new policy is live, update the DNS TXT record at `_mta-sts.adriandylanwulf.de` with a new `id`.
-5. Use a new unique ID whenever the policy content changes. Keep the TXT record unchanged if the policy itself has not changed.
+The current policy is `mode: enforce` with `max_age: 259200` (3 days).
 
-Example discovery record (the ID below is illustrative; use your own new value when publishing a changed policy):
+**Important:** Google Workspace also documents `smtp.google.com` as the MX target for newer setups. The legacy `ASPMX` hostnames remain supported. The MTA-STS `mx` entries must match the MX records actually published in public DNS for this domain. Do not change the policy based solely on a generic example. Verify the live MX records first.
+
+MTA-STS applies to inbound SMTP delivery. Do not list outbound SMTP submission servers or unrelated mail-security services.
+
+## MTA-STS discovery record
+
+The policy is discovered through a TXT record at `_mta-sts.adriandylanwulf.de`.
+
+Example format:
 
 ```dns
-_mta-sts.adriandylanwulf.de TXT "v=STSv1; id=YYYYMMDDHHMMSS"
+_mta-sts.adriandylanwulf.de.  TXT  "v=STSv1; id=YYYYMMDDHHMMSS"
 ```
+
+The example ID is a placeholder. Use the ID already published in DNS unless the policy content changes. When the policy content changes, publish the new policy first, verify it is live, and then update the TXT record with a new unique ID.
+
+## Safe change procedure
+
+1. Confirm the currently published MX records with authoritative/public DNS lookup.
+2. Edit `.well-known/mta-sts.txt` only when the MX infrastructure or policy needs to change.
+3. Commit the change to `main`.
+4. Wait for the GitHub Pages deployment to complete.
+5. Verify the exact HTTPS policy URL returns HTTP 200, without a redirect, and contains the complete plain-text policy.
+6. Only then update the `_mta-sts` TXT record with a new ID.
+7. Confirm STARTTLS and publicly trusted certificate validity for every listed MX host.
+8. Monitor TLS reports delivered to the configured TLS-RPT address.
+
+Do not enable or retain `mode: enforce` unless the listed MX hosts and their certificates have been verified. If an MX host is removed or changed, update the policy before the old infrastructure is retired.
 
 ## Validation
 
-Check the policy endpoint:
+Policy endpoint:
 
 ```bash
 curl -sS -D - https://mta-sts.adriandylanwulf.de/.well-known/mta-sts.txt
 ```
 
-Expected: HTTP 200, no redirect, and the complete plain-text policy.
-
-Check the discovery record:
+DNS discovery record:
 
 ```bash
-dig TXT _mta-sts.adriandylanwulf.de
+dig +short TXT _mta-sts.adriandylanwulf.de
 ```
 
-Also validate the published configuration with an MTA-STS checker and periodically review TLS reporting.
+Published MX records:
 
-## Standards
+```bash
+dig +short MX adriandylanwulf.de
+```
+
+The policy endpoint must be publicly reachable over HTTPS and return the policy as plain text. The policy URL is not the GitHub repository URL; it is the custom domain configured in GitHub Pages.
+
+## Standards and documentation
 
 - [RFC 8461 — SMTP MTA Strict Transport Security (MTA-STS)](https://www.rfc-editor.org/rfc/rfc8461)
 - [RFC 8460 — SMTP TLS Reporting](https://www.rfc-editor.org/rfc/rfc8460)
-- [Cloudflare Pages documentation](https://developers.cloudflare.com/pages/)
+- [Google Workspace — Set up MX records](https://knowledge.workspace.google.com/admin/domains/set-up-mx-records-for-google-workspace)
+- [GitHub Pages — Custom domains](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site)
+- [GitHub Pages — HTTPS](https://docs.github.com/en/pages/getting-started-with-github-pages/securing-your-github-pages-site-with-https)
 
 ## License
 
-This project is based on the [MTA-STS template by Julian Pawlowski](https://github.com/jpawlowski/mta-sts.template), licensed under the MIT License. See the included [LICENSE.md](LICENSE.md).
+This project is based on the [MTA-STS template by Julian Pawlowski](https://github.com/jpawlowski/mta-sts.template). See [LICENSE.md](LICENSE.md).
