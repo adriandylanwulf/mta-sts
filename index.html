@@ -3,15 +3,75 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, nofollow">
-  <meta name="referrer" content="no-referrer">
-  <title>MTA-STS – adriandylanwulf.de</title>
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="Öffentliche MTA-STS-Richtlinie für adriandylanwulf.de. Technischer Endpunkt für SMTP MTA Strict Transport Security mit Google Workspace.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="canonical" href="https://mta-sts.adriandylanwulf.de/">
+  <link rel="sitemap" type="application/xml" href="/sitemap.xml">
+  <title>MTA-STS für adriandylanwulf.de</title>
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="MTA-STS für adriandylanwulf.de">
+  <meta property="og:description" content="Öffentliche MTA-STS-Richtlinie für sicheren SMTP-Transport.">
+  <meta property="og:url" content="https://mta-sts.adriandylanwulf.de/">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "MTA-STS für adriandylanwulf.de",
+    "url": "https://mta-sts.adriandylanwulf.de/",
+    "description": "Öffentlicher MTA-STS-Endpunkt für die E-Mail-Domain adriandylanwulf.de."
+  }
+  </script>
+  <style>
+    :root { color-scheme: dark; --bg: #101827; --panel: #172235; --text: #edf2f8; --muted: #a9b7c9; --line: #2b3a50; --accent: #8ec5ff; --green: #8ee0b0; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse at 50% -20%, #263b59 0, var(--bg) 58%); color: var(--text); font: 16px/1.65 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    main { width: min(760px, calc(100% - 36px)); margin: 0 auto; padding: 76px 0 56px; }
+    .eyebrow { color: var(--green); font-size: .78rem; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+    h1 { margin: 14px 0 12px; font-size: clamp(2rem, 6vw, 3.35rem); line-height: 1.12; letter-spacing: -.045em; }
+    .lead { max-width: 650px; color: var(--muted); font-size: 1.08rem; }
+    .panel { margin-top: 34px; padding: 26px; border: 1px solid var(--line); border-radius: 18px; background: rgb(23 34 53 / 88%); }
+    h2 { margin: 0 0 8px; font-size: 1.12rem; }
+    p { margin: 8px 0; }
+    a { color: var(--accent); text-underline-offset: 4px; }
+    a:hover { color: white; }
+    .endpoint { display: block; overflow-wrap: anywhere; margin: 14px 0; padding: 14px 16px; border-radius: 10px; background: #0c1421; border: 1px solid var(--line); font: .9rem/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .status { display: inline-flex; align-items: center; gap: 9px; color: var(--green); font-size: .9rem; font-weight: 650; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+    footer { margin-top: 34px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: .88rem; }
+    footer a { margin-right: 18px; }
+  </style>
 </head>
 <body>
   <main>
-    <h1>MTA-STS für adriandylanwulf.de</h1>
-    <p>Dieser Host stellt die MTA-STS-Richtlinie für den sicheren E-Mail-Transport bereit.</p>
-    <p><a href="/.well-known/mta-sts.txt">MTA-STS-Policy anzeigen</a></p>
+    <div class="eyebrow">E-Mail-Transportsicherheit</div>
+    <h1>MTA-STS für<br>adriandylanwulf.de</h1>
+    <p class="lead">Dieser Host veröffentlicht die MTA Strict Transport Security Policy für die Domain <strong>adriandylanwulf.de</strong>. Sie ermöglicht unterstützenden sendenden Mailservern, verschlüsselte SMTP-Verbindungen zu den veröffentlichten MX-Servern verbindlich zu prüfen.</p>
+
+    <section class="panel" aria-labelledby="policy-heading">
+      <div class="status"><span class="dot" aria-hidden="true"></span> Öffentlicher Policy-Endpunkt</div>
+      <h2 id="policy-heading">MTA-STS-Policy</h2>
+      <p>Die maschinenlesbare Richtlinie liegt am standardisierten Pfad:</p>
+      <a class="endpoint" href="/.well-known/mta-sts.txt">https://mta-sts.adriandylanwulf.de/.well-known/mta-sts.txt</a>
+      <p><a href="/.well-known/mta-sts.txt">Policy als Textdatei öffnen</a></p>
+    </section>
+
+    <section class="panel" aria-labelledby="about-heading">
+      <h2 id="about-heading">Technische Informationen</h2>
+      <p><strong>Protokoll:</strong> SMTP MTA Strict Transport Security (MTA-STS)</p>
+      <p><strong>Mailplattform:</strong> Google Workspace</p>
+      <p><strong>Hosting:</strong> GitHub Pages</p>
+      <p><strong>Quellcode und Versionshistorie:</strong> <a href="https://github.com/adriandylanwulf/mta-sts">GitHub-Projekt</a></p>
+      <p>Diese Website ist ein statischer Veröffentlichungsendpunkt. Sie setzt keine Cookies, verwendet keine Analyse- oder Trackingdienste und lädt keine externen Skripte oder Schriftarten.</p>
+    </section>
+
+    <footer>
+      <a href="https://adriandylanwulf.de/">adriandylanwulf.de</a>
+      <a href="https://github.com/adriandylanwulf/mta-sts">Projekt auf GitHub</a>
+      <p>Technische Veröffentlichung einer MTA-STS-Richtlinie. Maßgeblich ist ausschließlich der Inhalt der verlinkten Policy-Datei.</p>
+    </footer>
   </main>
 </body>
 </html>
