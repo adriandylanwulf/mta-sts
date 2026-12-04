@@ -1,61 +1,76 @@
-# MTA-STS for adriandylanwulf.de
+# MTA-STS für adriandylanwulf.de
 
-Public MTA Strict Transport Security (MTA-STS) policy endpoint for **adriandylanwulf.de**, hosted as a static site with GitHub Pages.
+Öffentliche Veröffentlichung der **MTA-STS-Richtlinie (SMTP MTA Strict Transport Security)** für die E-Mail-Domain **adriandylanwulf.de**. Das Projekt dokumentiert und veröffentlicht die Richtlinie, mit der unterstützende fremde Mailserver die verschlüsselte Zustellung von E-Mails an diese Domain absichern können.
 
-- **Policy URL:** https://mta-sts.adriandylanwulf.de/.well-known/mta-sts.txt
-- **Project website:** https://mta-sts.adriandylanwulf.de/
-- **Source:** https://github.com/adriandylanwulf/mta-sts
+- **Öffentliche Website:** https://mta-sts.adriandylanwulf.de/
+- **Maschinenlesbare Richtlinie:** https://mta-sts.adriandylanwulf.de/.well-known/mta-sts.txt
+- **Quellcode und Änderungsverlauf:** https://github.com/adriandylanwulf/mta-sts
 
-## Purpose
+## Was ist MTA-STS?
 
-MTA-STS allows sending mail servers to discover and enforce a policy for secure SMTP delivery to this domain. The policy requires STARTTLS and a valid publicly trusted certificate when connecting to the MX hosts listed in the policy.
+MTA-STS ist ein Internetstandard zur Verbesserung der Transportsicherheit bei der E-Mail-Zustellung zwischen Mailservern. Ein empfangender Mailserver veröffentlicht eine Richtlinie. Unterstützende sendende Mailserver können diese Richtlinie abrufen und prüfen, ob die Verbindung zum zuständigen Empfangsserver verschlüsselt über SMTP STARTTLS erfolgt und dessen TLS-Zertifikat gültig ist.
 
-This repository publishes the policy file only. It does not host mailboxes, process email, relay messages, or configure Google Workspace itself.
+Dadurch wird das Risiko bestimmter Downgrade- und Man-in-the-Middle-Angriffe auf dem Transportweg reduziert. MTA-STS verschlüsselt nicht den Inhalt eines Postfachs und ersetzt weder Ende-zu-Ende-Verschlüsselung noch Spam- und Schadsoftwareschutz.
 
-## Hosting architecture
+## Zweck dieses Projekts
 
-| Component | Responsibility |
+Dieses Repository stellt ausschließlich die öffentliche MTA-STS-Richtlinie für `adriandylanwulf.de` bereit. Es ist kein Mailserver und nimmt keine E-Mails entgegen.
+
+- **E-Mail-Plattform:** Google Workspace
+- **Veröffentlichung:** GitHub Pages
+- **Quellverwaltung:** öffentliches GitHub-Repository
+- **DNS-Verwaltung:** bleibt beim bestehenden DNS-Anbieter
+- **Richtlinienpfad:** `/.well-known/mta-sts.txt`
+
+Die Website dient der transparenten Information und der standardkonformen Bereitstellung der maschinenlesbaren Richtlinie. Sie verwendet keine Analyse- oder Trackingdienste, keine Werbeelemente, keine Cookies und keine extern eingebundenen Skripte oder Schriftarten.
+
+## Projektstruktur
+
+| Datei / Verzeichnis | Aufgabe |
 | --- | --- |
-| GitHub repository | Public source of truth and version history |
-| GitHub Pages | Static HTTPS hosting |
-| External DNS provider | DNS records for the domain and mail |
-| Google Workspace | Mail service and inbound MX infrastructure |
+| `.well-known/mta-sts.txt` | Maschinenlesbare MTA-STS-Richtlinie |
+| `index.html` | Deutsche Informationsseite zum Projekt |
+| `404.html` | Deutsche Fehlerseite für nicht vorhandene Seiten |
+| `CNAME` | Eigene Domain für GitHub Pages |
+| `robots.txt` | Regeln für Suchmaschinen-Crawler |
+| `sitemap.xml` | Sitemap für die öffentliche Website |
+| `.nojekyll` | Deaktiviert die Jekyll-Verarbeitung durch GitHub Pages |
+| `README.md` | Technische Dokumentation des Projekts |
+| `LICENSE.md` | Lizenzhinweis des zugrunde liegenden Vorlagenprojekts |
 
-No Cloudflare Pages, server-side application, database, build framework, analytics, tracking scripts, cookies, or external frontend dependencies are required.
+## Veröffentlichung mit GitHub Pages
 
-## GitHub Pages configuration
+Die Website wird direkt aus dem Hauptzweig dieses Repositorys veröffentlicht. Ein eigener Build-Prozess oder ein zusätzliches Hosting-System ist nicht erforderlich.
 
-In **Settings → Pages**, configure:
+Unter **Einstellungen → Pages** sind folgende Werte vorgesehen:
 
-| Setting | Value |
+| Einstellung | Wert |
 | --- | --- |
-| Source | Deploy from a branch |
+| Quelle | Aus einem Branch bereitstellen |
 | Branch | `main` |
-| Folder | `/(root)` |
-| Custom domain | `mta-sts.adriandylanwulf.de` |
-| Enforce HTTPS | Enabled once the certificate is ready |
+| Verzeichnis | `/(root)` |
+| Eigene Domain | `mta-sts.adriandylanwulf.de` |
+| HTTPS erzwingen | Aktivieren, sobald das Zertifikat bereitsteht |
 
-The repository must be public when using GitHub Free. GitHub Pages publishes the static content from the repository root; no build command is needed.
+Das Repository ist öffentlich. Damit kann GitHub Pages im kostenlosen GitHub-Tarif genutzt werden.
 
-The root-level `CNAME` file is set to the custom hostname. Keep it in the repository.
+## DNS und eigene Domain
 
-## DNS configuration
+Die DNS-Zone bleibt beim bisherigen DNS-Anbieter. Für GitHub Pages müssen keine Nameserver umgestellt werden.
 
-Keep DNS at the existing DNS provider. Do not change nameservers for GitHub Pages.
+Für die Subdomain wird üblicherweise folgender DNS-Eintrag benötigt:
 
-After configuring the custom domain in GitHub Pages, create the DNS record requested by GitHub. For this subdomain, GitHub Pages normally uses:
-
-| Type | Host / Name | Target |
+| Typ | Name / Host | Ziel |
 | --- | --- | --- |
 | CNAME | `mta-sts` | `adriandylanwulf.github.io` |
 
-Use the exact target shown in GitHub's Pages instructions if GitHub displays a different value. Remove conflicting A, AAAA, or CNAME records for the same hostname. Do not proxy the record through a CDN.
+Maßgeblich ist der Zielwert, den GitHub in den Pages-Einstellungen für dieses Repository anzeigt. Für denselben Hostnamen dürfen keine widersprüchlichen A-, AAAA- oder CNAME-Einträge bestehen. Der DNS-Eintrag sollte nicht über einen vorgeschalteten Proxy geleitet werden.
 
-Wait until GitHub Pages reports the custom domain as configured and the TLS certificate is ready. Then enable **Enforce HTTPS**.
+Nach der DNS-Einrichtung muss GitHub die eigene Domain als korrekt eingerichtet erkennen und ein TLS-Zertifikat bereitstellen. Erst danach sollte **HTTPS erzwingen** aktiviert werden.
 
-## Current MTA-STS policy
+## Aktuell veröffentlichte Richtlinie
 
-The policy file is `/.well-known/mta-sts.txt`. It currently contains the five legacy Google Workspace MX hostnames:
+Die Datei `/.well-known/mta-sts.txt` enthält derzeit folgende Google-Workspace-MX-Hostnamen:
 
 - `ASPMX.L.GOOGLE.COM`
 - `ALT1.ASPMX.L.GOOGLE.COM`
@@ -63,67 +78,69 @@ The policy file is `/.well-known/mta-sts.txt`. It currently contains the five le
 - `ALT3.ASPMX.L.GOOGLE.COM`
 - `ALT4.ASPMX.L.GOOGLE.COM`
 
-The current policy is `mode: enforce` with `max_age: 259200` (3 days).
+Die Richtlinie ist aktuell auf `mode: enforce` eingestellt. Der Wert `max_age: 259200` entspricht einer Gültigkeitsdauer von drei Tagen.
 
-**Important:** Google Workspace also documents `smtp.google.com` as the MX target for newer setups. The legacy `ASPMX` hostnames remain supported. The MTA-STS `mx` entries must match the MX records actually published in public DNS for this domain. Do not change the policy based solely on a generic example. Verify the live MX records first.
+**Wichtiger technischer Hinweis:** Die MX-Einträge in der Richtlinie müssen exakt zur tatsächlich veröffentlichten MX-Konfiguration der Domain passen. Google Workspace dokumentiert für neuere Konfigurationen auch `smtp.google.com`; die genannten klassischen Google-MX-Hosts werden weiterhin unterstützt. Vor einer Änderung oder dem dauerhaften Einsatz der Richtlinie müssen die tatsächlich im öffentlichen DNS veröffentlichten MX-Ziele geprüft werden. Zusätzlich muss für jeden aufgeführten MX-Host SMTP STARTTLS mit einem gültigen, öffentlich vertrauenswürdigen TLS-Zertifikat funktionieren.
 
-MTA-STS applies to inbound SMTP delivery. Do not list outbound SMTP submission servers or unrelated mail-security services.
+MTA-STS betrifft ausschließlich die eingehende SMTP-Zustellung an die Domain. SMTP-Server für den E-Mail-Versand, Webmail-Adressen oder andere nicht als MX veröffentlichte Systeme gehören nicht in diese Liste.
 
-## MTA-STS discovery record
+## DNS-Erkennungsdatensatz
 
-The policy is discovered through a TXT record at `_mta-sts.adriandylanwulf.de`.
+Sendende Mailserver finden die Richtlinie über einen TXT-Datensatz unter:
 
-Example format:
+`_mta-sts.adriandylanwulf.de`
+
+Das Format lautet:
 
 ```dns
-_mta-sts.adriandylanwulf.de.  TXT  "v=STSv1; id=YYYYMMDDHHMMSS"
+_mta-sts.adriandylanwulf.de. TXT "v=STSv1; id=EINDEUTIGE-KENNUNG"
 ```
 
-The example ID is a placeholder. Use the ID already published in DNS unless the policy content changes. When the policy content changes, publish the new policy first, verify it is live, and then update the TXT record with a new unique ID.
+Die Kennung ist ein Beispiel und muss durch die tatsächlich verwendete Kennung ersetzt werden. Eine neue Kennung ist erforderlich, wenn sich der Inhalt der Richtlinie ändert. Die neue Richtliniendatei muss zuerst veröffentlicht und über HTTPS geprüft werden; erst danach wird der TXT-Datensatz angepasst.
 
-## Safe change procedure
+## Änderungen sicher veröffentlichen
 
-1. Confirm the currently published MX records with authoritative/public DNS lookup.
-2. Edit `.well-known/mta-sts.txt` only when the MX infrastructure or policy needs to change.
-3. Commit the change to `main`.
-4. Wait for the GitHub Pages deployment to complete.
-5. Verify the exact HTTPS policy URL returns HTTP 200, without a redirect, and contains the complete plain-text policy.
-6. Only then update the `_mta-sts` TXT record with a new ID.
-7. Confirm STARTTLS and publicly trusted certificate validity for every listed MX host.
-8. Monitor TLS reports delivered to the configured TLS-RPT address.
+1. Zuerst die aktuell veröffentlichten MX-Einträge der Domain prüfen.
+2. Die Datei `.well-known/mta-sts.txt` nur ändern, wenn die Mailserver-Infrastruktur oder die Richtlinie dies erfordert.
+3. Die Änderung in den Branch `main` übernehmen.
+4. Warten, bis GitHub Pages die neue Version veröffentlicht hat.
+5. Prüfen, ob die Richtlinien-URL über HTTPS mit HTTP-Status 200, ohne Weiterleitung und mit vollständigem Klartextinhalt erreichbar ist.
+6. Erst anschließend den TXT-Datensatz `_mta-sts` mit einer neuen eindeutigen Kennung aktualisieren.
+7. STARTTLS und die Zertifikate aller aufgeführten MX-Hosts überprüfen.
+8. Die konfigurierten SMTP-TLS-Berichte regelmäßig auswerten.
 
-Do not enable or retain `mode: enforce` unless the listed MX hosts and their certificates have been verified. If an MX host is removed or changed, update the policy before the old infrastructure is retired.
+`mode: enforce` darf nur verwendet werden, wenn alle aufgeführten MX-Hosts korrekt und technisch geprüft sind. Bei einem Wechsel der Mailplattform oder der MX-Server muss die Richtlinie rechtzeitig angepasst werden.
 
-## Validation
+## Technische Prüfung
 
-Policy endpoint:
+Richtlinie und HTTP-Antwort prüfen:
 
 ```bash
 curl -sS -D - https://mta-sts.adriandylanwulf.de/.well-known/mta-sts.txt
 ```
 
-DNS discovery record:
+MTA-STS-Erkennungsdatensatz abfragen:
 
 ```bash
 dig +short TXT _mta-sts.adriandylanwulf.de
 ```
 
-Published MX records:
+Tatsächlich veröffentlichte MX-Einträge abfragen:
 
 ```bash
 dig +short MX adriandylanwulf.de
 ```
 
-The policy endpoint must be publicly reachable over HTTPS and return the policy as plain text. The policy URL is not the GitHub repository URL; it is the custom domain configured in GitHub Pages.
+Die Richtlinien-URL muss öffentlich über HTTPS erreichbar sein und den vollständigen Richtlinientext ausliefern. Die GitHub-Repository-Adresse ist nicht die MTA-STS-Richtlinienadresse.
 
-## Standards and documentation
+## Standards und weiterführende Informationen
 
-- [RFC 8461 — SMTP MTA Strict Transport Security (MTA-STS)](https://www.rfc-editor.org/rfc/rfc8461)
-- [RFC 8460 — SMTP TLS Reporting](https://www.rfc-editor.org/rfc/rfc8460)
-- [Google Workspace — Set up MX records](https://knowledge.workspace.google.com/admin/domains/set-up-mx-records-for-google-workspace)
-- [GitHub Pages — Custom domains](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site)
-- [GitHub Pages — HTTPS](https://docs.github.com/en/pages/getting-started-with-github-pages/securing-your-github-pages-site-with-https)
+- [RFC 8461 – SMTP MTA Strict Transport Security (MTA-STS)](https://www.rfc-editor.org/rfc/rfc8461) – technischer Internetstandard für MTA-STS.
+- [RFC 8460 – SMTP TLS Reporting](https://www.rfc-editor.org/rfc/rfc8460) – Standard für TLS-Berichte bei der E-Mail-Zustellung.
+- [Google Workspace – MX-Einträge einrichten](https://knowledge.workspace.google.com/admin/domains/set-up-mx-records-for-google-workspace) – offizielle Informationen zur MX-Konfiguration.
+- [GitHub Pages – Eigene Domain konfigurieren](https://docs.github.com/de/pages/configuring-a-custom-domain-for-your-github-pages-site) – Dokumentation zur Domain-Einrichtung.
+- [GitHub Pages – HTTPS absichern](https://docs.github.com/de/pages/getting-started-with-github-pages/securing-your-github-pages-site-with-https) – Informationen zu HTTPS und TLS.
 
-## License
+## Lizenz
 
-This project is based on the [MTA-STS template by Julian Pawlowski](https://github.com/jpawlowski/mta-sts.template). See [LICENSE.md](LICENSE.md).
+Dieses Projekt basiert auf der [MTA-STS-Vorlage von Julian Pawlowski](https://github.com/jpawlowski/mta-sts.template). Die Lizenzbedingungen stehen in der Datei [LICENSE.md](LICENSE.md).
