@@ -1,8 +1,7 @@
 version: STSv1
 mode: enforce
-mx: ASPMX.L.GOOGLE.COM
-mx: ALT1.ASPMX.L.GOOGLE.COM
-mx: ALT2.ASPMX.L.GOOGLE.COM
-mx: ALT3.ASPMX.L.GOOGLE.COM
-mx: ALT4.ASPMX.L.GOOGLE.COM
+mx: mxext1.mailbox.org
+mx: mxext2.mailbox.org
+mx: mxext3.mailbox.org
+mx: mxext4.mailbox.org
 max_age: 259200
