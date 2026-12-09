@@ -33,7 +33,7 @@ mx: ALT1.ASPMX.L.GOOGLE.COM
 mx: ALT2.ASPMX.L.GOOGLE.COM
 mx: ALT3.ASPMX.L.GOOGLE.COM
 mx: ALT4.ASPMX.L.GOOGLE.COM
-max_age: 259200
+max_age: 2592000
 ```
 
 Die MX-Namen müssen mit den tatsächlich im öffentlichen DNS veröffentlichten MX-Zielen übereinstimmen. Google Workspace dokumentiert für neuere Konfigurationen auch `smtp.google.com`; die klassischen Google-MX-Hosts werden weiterhin unterstützt. Vor dem produktiven Einsatz von `mode: enforce` müssen alle aufgeführten Hosts auf SMTP STARTTLS und gültige, öffentlich vertrauenswürdige TLS-Zertifikate geprüft werden.
