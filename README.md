@@ -1,110 +1,74 @@
 # MTA-STS für adriandylanwulf.de
 
-Dieses öffentliche Repository veröffentlicht die **MTA-STS-Richtlinie (SMTP MTA Strict Transport Security)** für die E-Mail-Domain **adriandylanwulf.de**.
+Dieses öffentliche Repository stellt die MTA-STS-Richtlinie für meine E-Mail-Domain bereit. Die E-Mail-Plattform ist **Microsoft 365 (Exchange Online)**, die Richtlinie liegt auf **GitHub Pages**. Die DNS-Zone bleibt bei IONOS; DNSSEC und eingehendes SMTP DANE ergänzen den Transportschutz.
 
-- **Maschinenlesbare Richtlinie:** https://mta-sts.adriandylanwulf.de/.well-known/mta-sts.txt
-- **GitHub-Repository:** https://github.com/adriandylanwulf/mta-sts
-- **E-Mail-Plattform:** Google Workspace
-- **Hosting:** GitHub Pages
+- Richtlinie (direkt, maschinenlesbar): https://mta-sts.adriandylanwulf.de/.well-known/mta-sts.txt
+- Projekt: https://github.com/adriandylanwulf/mta-sts
 
-## Zweck
+## Aktueller Stand
 
-MTA-STS ist ein Internetstandard (RFC 8461), der die Sicherheit der E-Mail-Übertragung zwischen Mailservern verbessert. Unterstützende sendende Mailserver können die veröffentlichte Richtlinie abrufen und prüfen, ob E-Mails ausschließlich über die festgelegten Empfangsserver und mit SMTP STARTTLS sowie einem gültigen TLS-Zertifikat zugestellt werden können.
-
-MTA-STS reduziert bestimmte Risiken durch Downgrade- und Man-in-the-Middle-Angriffe auf dem Transportweg. Es verschlüsselt nicht den Inhalt eines Postfachs und ersetzt weder Ende-zu-Ende-Verschlüsselung noch Spam- und Schadsoftwareschutz.
-
-## Verhalten der Subdomain
-
-Die Subdomain ist als technischer Veröffentlichungsendpunkt vorgesehen. Die Startseite (`/`) und nicht vorhandene Pfade werden über die GitHub-Pages-Fehlerbehandlung zur maschinenlesbaren Richtliniendatei weitergeleitet:
-
-`https://mta-sts.adriandylanwulf.de/.well-known/mta-sts.txt`
-
-Die Richtliniendatei selbst bleibt direkt abrufbar. Die HTML-Weiterleitung dient der Browsernavigation; sie ersetzt nicht die Richtliniendatei und verändert deren Inhalt nicht.
-
-## Aktuelle Richtlinie
-
-Die Datei `.well-known/mta-sts.txt` enthält derzeit:
+Stand der Prüfung: 27. Dezember 2026 (MEZ). Die Umstellung von Google Workspace auf Microsoft 365 erfolgte am 22. Dezember 2026. Die produktive Richtlinie war zu diesem Zeitpunkt bereits auf Microsoft umgestellt; hier ist ihre Dokumentation nachgezogen.
 
 ```text
 version: STSv1
 mode: enforce
-mx: ASPMX.L.GOOGLE.COM
-mx: ALT1.ASPMX.L.GOOGLE.COM
-mx: ALT2.ASPMX.L.GOOGLE.COM
-mx: ALT3.ASPMX.L.GOOGLE.COM
-mx: ALT4.ASPMX.L.GOOGLE.COM
+mx: adriandylanwulf-de.c-v1.mx.microsoft
 max_age: 2592000
 ```
 
-Die MX-Namen müssen mit den tatsächlich im öffentlichen DNS veröffentlichten MX-Zielen übereinstimmen. Google Workspace dokumentiert für neuere Konfigurationen auch `smtp.google.com`; die klassischen Google-MX-Hosts werden weiterhin unterstützt. Vor dem produktiven Einsatz von `mode: enforce` müssen alle aufgeführten Hosts auf SMTP STARTTLS und gültige, öffentlich vertrauenswürdige TLS-Zertifikate geprüft werden.
+Der einzige veröffentlichte MX-Eintrag hat Priorität 0 und zeigt auf den hier genannten Microsoft-Host. `mode: enforce` verlangt bei unterstützenden sendenden Mailservern einen zur Richtlinie passenden MX und authentifiziertes STARTTLS. `max_age: 2592000` entspricht 30 Tagen. Maßgeblich sind immer die tatsächlich veröffentlichten MX-Daten und die Dateien im Repository, nicht pauschale MX-Beispiele eines Mailanbieters.
 
-MTA-STS betrifft ausschließlich die **eingehende SMTP-Zustellung** an die Domain. Es ist nicht für SMTP-Submission oder ausgehende Mailserver gedacht.
+MTA-STS schützt die **eingehende SMTP-Übertragung zwischen Mailservern**, soweit die sendende Infrastruktur den Standard unterstützt. Es ersetzt keine Ende-zu-Ende-Verschlüsselung, Absenderauthentifizierung (SPF/DKIM/DMARC), Malware-Filterung oder SMTP-Submission-Sicherheit. SMTP DANE mit DNSSEC ist ein ergänzender, eigenständiger Schutzmechanismus. TLS Reporting (TLS-RPT) erlaubt die Beobachtung von Transportfehlern.
 
-## DNS-Erkennung
+## DNS und Bereitstellung
 
-Sendende Mailserver entdecken die Richtlinie über einen TXT-Datensatz unter `_mta-sts.adriandylanwulf.de`.
-
-Beispielformat:
+Beim Abgleich am 27. Dezember war für die Policy-Erkennung folgender TXT-Eintrag veröffentlicht:
 
 ```dns
-_mta-sts.adriandylanwulf.de. TXT "v=STSv1; id=EINDEUTIGE-KENNUNG"
+_mta-sts.adriandylanwulf.de. TXT "v=STSv1; id=202612220845"
 ```
 
-Die Beispielkennung muss durch eine tatsächlich verwendete eindeutige Kennung ersetzt werden. Bei einer Änderung der Richtlinie wird eine neue Kennung veröffentlicht. Zuerst muss die aktualisierte Richtliniendatei über HTTPS erreichbar sein; anschließend wird der TXT-Datensatz angepasst.
+Der bestehende Wert ist gültig. Reine Dokumentationsänderungen erfordern keine neue Policy-ID.
 
-## GitHub-Pages-Konfiguration
+GitHub Pages liefert die Website aus dem Projekt aus; der Custom Domain-Eintrag `CNAME` im Repository lautet `mta-sts.adriandylanwulf.de`. Die produktive DNS-Auflösung der Policy-Subdomain liefert aktuell A- und AAAA-Einträge von GitHub Pages; ein öffentlicher CNAME-Record war nicht sichtbar. Diese funktionierende Zuordnung, DNSSEC und die Microsoft-MX-Einträge werden durch dieses Projekt nicht geändert. Falls die Pages-Zuordnung je neu eingerichtet werden muss, sind die aktuellen GitHub-Dokumentation und die im Pages-Dialog ausgewiesenen Zielwerte maßgeblich; die `CNAME`-Datei im Repository ist kein DNS-Record.
 
-Vorgesehene Einstellungen unter **Repository → Settings → Pages**:
+`.nojekyll` erlaubt GitHub Pages, den versteckten Ordner `.well-known` unverändert mit auszuliefern. Die Startseite und die benutzerdefinierte 404-Seite führen Browser per HTML/JavaScript zur Richtlinie; sie sind keine HTTP-Weiterleitung und kein Ersatz für den festen HTTPS-Endpunkt. Ein nicht vorhandener Pfad behält Status 404.
 
-| Einstellung | Wert |
-| --- | --- |
-| Quelle | Deploy from a branch |
-| Branch | `main` |
-| Verzeichnis | `/(root)` |
-| Eigene Domain | `mta-sts.adriandylanwulf.de` |
-| HTTPS erzwingen | Nach Bereitstellung des TLS-Zertifikats aktivieren |
+## Prüfen
 
-Die DNS-Zone verbleibt beim bestehenden DNS-Anbieter. Für die Subdomain wird üblicherweise ein CNAME-Eintrag benötigt:
-
-| Typ | Host | Ziel |
-| --- | --- | --- |
-| CNAME | `mta-sts` | `adriandylanwulf.github.io` |
-
-Maßgeblich ist der Zielwert, den GitHub in den Pages-Einstellungen anzeigt. Für denselben Hostnamen dürfen keine widersprüchlichen A-, AAAA- oder CNAME-Einträge bestehen. Die Subdomain sollte nicht über einen vorgeschalteten Proxy geleitet werden.
-
-## Prüfung
-
-Richtliniendatei abrufen:
+Den folgenden Validator ohne Zugangsdaten, Bibliotheken oder Änderungen an der Infrastruktur ausführen (Python 3); für den Live-Modus wird zusätzlich `dig` benötigt:
 
 ```bash
-curl -sS -D - https://mta-sts.adriandylanwulf.de/.well-known/mta-sts.txt
+python3 validate_policy.py
+python3 validate_policy.py --self-test
+python3 validate_policy.py --live
 ```
 
-Weiterleitung der Startseite prüfen:
+Der Offline-Test vergleicht Policy-Datei, README-Beispiel und erwarteten aktuellen Microsoft-MX, prüft die Syntax sowie die Pages-Dateien. Der Live-Test prüft zusätzlich HTTPS mit regulärer Zertifikatsprüfung, Status 200 ohne Redirect, Content-Type text/plain, identische Policy-Bytes und die öffentlich aufgelösten MX/TXT-Werte. Er versendet keine E-Mail und verändert kein DNS.
+
+Weitere manuelle Kontrollen:
 
 ```bash
-curl -sS -L -D - https://mta-sts.adriandylanwulf.de/
-```
-
-MTA-STS-TXT-Datensatz prüfen:
-
-```bash
-dig +short TXT _mta-sts.adriandylanwulf.de
-```
-
-MX-Konfiguration prüfen:
-
-```bash
+curl -fsS -D - https://mta-sts.adriandylanwulf.de/.well-known/mta-sts.txt
 dig +short MX adriandylanwulf.de
+dig +short TXT _mta-sts.adriandylanwulf.de
+dig +short TXT _smtp._tls.adriandylanwulf.de
+dig +dnssec @1.1.1.1 _25._tcp.adriandylanwulf-de.c-v1.mx.microsoft TLSA
 ```
 
-## Standards und Dokumentation
+Die DNSSEC-validierte TLSA-Auflösung allein beweist noch nicht, dass die tatsächlich präsentierte SMTP-Zertifikatskette zu den TLSA-Einträgen passt. Dies separat etwa mit der Microsoft Remote Connectivity Analyzer-DANE-Prüfung überprüfen.
 
-- [RFC 8461 – SMTP MTA Strict Transport Security](https://www.rfc-editor.org/rfc/rfc8461)
-- [RFC 8460 – SMTP TLS Reporting](https://www.rfc-editor.org/rfc/rfc8460)
-- [Google Workspace – MX-Einträge einrichten](https://knowledge.workspace.google.com/admin/domains/set-up-mx-records-for-google-workspace)
-- [GitHub Pages – Eigene Domain konfigurieren](https://docs.github.com/de/pages/configuring-a-custom-domain-for-your-github-pages-site)
-- [GitHub Pages – HTTPS absichern](https://docs.github.com/de/pages/getting-started-with-github-pages/securing-your-github-pages-site-with-https)
+## Änderungen an der produktiven Richtlinie
+
+Bei einer späteren geplanten MX- oder Policy-Änderung müssen die betroffenen Empfangsserver erreichbar sein, das STARTTLS-Zertifikat und die MX-Zuordnung stimmen und DNS-/Policy-Änderungen in abgestimmter Reihenfolge durchgeführt werden. Gemäß RFC 8461 zuerst die neue Policy sicher über den festen HTTPS-Endpunkt veröffentlichen und verifizieren, dann die `_mta-sts`-TXT-ID ändern. Alte zwischengespeicherte Richtlinien und DNS-TTLs bei einer Migration berücksichtigen. Keine neuen Richtlinien blind in den Enforcement-Modus setzen, keine Mail-DNS-Änderungen allein durch dieses Webprojekt durchführen.
+
+## Weitere Informationen
+
+- [RFC 8461: SMTP MTA Strict Transport Security](https://www.rfc-editor.org/rfc/rfc8461)
+- [RFC 8460: SMTP TLS Reporting](https://www.rfc-editor.org/rfc/rfc8460)
+- [Microsoft Learn: SMTP DANE mit DNSSEC in Exchange Online](https://learn.microsoft.com/en-us/exchange/security-and-compliance/how-dane-secures-email)
+- [GitHub Pages: Eigene Domain verwalten](https://docs.github.com/de/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site)
+- [GitHub Pages: HTTPS absichern](https://docs.github.com/de/pages/getting-started-with-github-pages/securing-your-github-pages-site-with-https)
 
 ## Lizenz
 
