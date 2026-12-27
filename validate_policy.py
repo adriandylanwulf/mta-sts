@@ -13,6 +13,7 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parent
 DOMAIN = "adriandylanwulf.de"
 HOST = "mta-sts." + DOMAIN
+PAGES_TARGET = "adriandylanwulf.pages.dev"
 URL = "https://" + HOST + "/.well-known/mta-sts.txt"
 EXPECTED = {"version": "STSv1", "mode": "enforce", "max_age": "2592000"}
 EXPECTED_MX = {"adriandylanwulf-de.c-v1.mx.microsoft"}
@@ -105,6 +106,11 @@ def live(local_policy):
         require(len(parts) == 2 and parts[0].isdigit(), "Unexpected MX result: " + line)
         mx.add(parts[1].lower().rstrip("."))
     require(mx == EXPECTED_MX, "Public DNS MX targets differ from policy: " + repr(sorted(mx)))
+    # Check authoritative CNAME, not an old recursive cache during migration.
+    nameservers = dig("NS", DOMAIN)
+    require(bool(nameservers), "Could not resolve authoritative nameservers")
+    targets = {line.lower().rstrip(".") for line in dig("@" + nameservers[0], "CNAME", HOST)}
+    require(targets == {PAGES_TARGET}, "Authoritative Pages CNAME differs: " + repr(sorted(targets)))
     # dig renders one TXT RR as quoted chunks, which must be joined without spaces.
     records = ["".join(re.findall(r'"([^"]*)"', line)) for line in dig("TXT", "_mta-sts." + DOMAIN)]
     records = [line for line in records if line.startswith("v=STSv1")]
@@ -112,6 +118,7 @@ def live(local_policy):
     match = re.fullmatch(r"v=STSv1;\s*id=([A-Za-z0-9]{1,32});?", records[0])
     require(match is not None, "Invalid MTA-STS TXT version or ID")
     print("PASS: HTTPS 200, text/plain, identical bytes, public MX match")
+    print("PASS: authoritative Pages CNAME " + PAGES_TARGET)
     print("PASS: MTA-STS discovery ID " + match.group(1))
 
 
