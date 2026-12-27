@@ -33,10 +33,10 @@ Der bestehende Wert ist gültig. Reine Dokumentationsänderungen erfordern keine
 Die DNS-Zone bleibt unverändert bei IONOS. Der DNS-Eintrag der Policy-Subdomain verweist seit der Migration auf Cloudflare Pages:
 
 ```dns
-mta-sts.adriandylanwulf.de. CNAME mta-sts-9hj.pages.dev.
+mta-sts.adriandylanwulf.de. CNAME adriandylanwulf.pages.dev.
 ```
 
-Cloudflare Pages baut automatisch aus dem Produktions-Branch `main` mit `sh build-pages.sh` (Framework: keine, Ausgabeverzeichnis: `public`). Der Build kopiert die unveränderte Quelldatei `.well-known/mta-sts.txt` in das Ausgabeverzeichnis und prüft die Byte-Gleichheit. Die HTTP-Header in `public/_headers` setzen für die Policy den MIME-Typ `text/plain`. Die kanonische Richtlinie bleibt durch `public/_routes.json` von Pages Functions ausgenommen. Alle anderen Pfade leiten per HTTP 302 zur Policy weiter.
+Das produktive Cloudflare-Pages-Projekt heißt `adriandylanwulf`; der vorherige Projekt-Hostname `mta-sts-9hj.pages.dev` dient bis zum Ablauf alter CNAME-Caches als Übergangsreserve. Cloudflare Pages baut automatisch aus dem Produktions-Branch `main` mit `sh build-pages.sh` (Framework: keine, Ausgabeverzeichnis: `public`). Der Build kopiert die unveränderte Quelldatei `.well-known/mta-sts.txt` in das Ausgabeverzeichnis und prüft die Byte-Gleichheit. Die HTTP-Header in `public/_headers` setzen für die Policy den MIME-Typ `text/plain`. Die kanonische Richtlinie bleibt durch `public/_routes.json` von Pages Functions ausgenommen. Alle anderen Pfade leiten per HTTP 302 zur Policy weiter.
 
 Die historischen GitHub-Pages-Dateien `CNAME`, `.nojekyll`, `index.html` und `404.html` werden während des DNS-TTL-Übergangs als Rückfallmöglichkeit erhalten. Nach Ablauf der alten DNS-Caches wird GitHub Pages nicht länger als öffentliche Bereitstellung benötigt. DNSSEC, MX und TXT-ID bleiben von der Migration unberührt.
 
