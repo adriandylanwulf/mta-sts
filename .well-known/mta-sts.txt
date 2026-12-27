@@ -1,4 +1,4 @@
 version: STSv1
 mode: enforce
 mx: adriandylanwulf-de.c-v1.mx.microsoft
-max_age: 2592000
+max_age: 31536000
