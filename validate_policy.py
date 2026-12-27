@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Read-only checks for this GitHub Pages MTA-STS policy (standard library)."""
+"""Read-only checks for this Cloudflare Pages MTA-STS policy (standard library)."""
 import argparse
+import json
 import pathlib
 import re
 import ssl
@@ -59,6 +60,18 @@ def offline():
     require((ROOT / ".nojekyll").is_file(), "Missing .nojekyll")
     for page in ("index.html", "404.html"):
         require(URL in (ROOT / page).read_text(encoding="utf-8"), page + " links to wrong policy URL")
+    # Keep the canonical policy on the static asset route, independently of Functions.
+    routes = json.loads((ROOT / "public" / "_routes.json").read_text(encoding="utf-8"))
+    require(routes == {"version": 1, "include": ["/*"], "exclude": ["/.well-known/mta-sts.txt"]},
+            "Unexpected Pages Functions routing")
+    headers = (ROOT / "public" / "_headers").read_text(encoding="utf-8")
+    require(headers.startswith("/.well-known/mta-sts.txt\n") and
+            "Content-Type: text/plain; charset=utf-8" in headers,
+            "Missing canonical policy content type")
+    build = (ROOT / "build-pages.sh").read_text(encoding="utf-8")
+    require("cp .well-known/mta-sts.txt public/.well-known/mta-sts.txt" in build and
+            "cmp .well-known/mta-sts.txt public/.well-known/mta-sts.txt" in build,
+            "Build must copy and compare the original policy bytes")
     print("PASS: syntax, expected Microsoft MX, README and Pages files")
     return policy
 
