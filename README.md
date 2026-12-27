@@ -1,13 +1,13 @@
 # MTA-STS für adriandylanwulf.de
 
-Dieses öffentliche Repository stellt die MTA-STS-Richtlinie für meine E-Mail-Domain bereit. Die E-Mail-Plattform ist **Microsoft 365 (Exchange Online)**, die Richtlinie liegt auf **GitHub Pages**. Die DNS-Zone bleibt bei IONOS; DNSSEC und eingehendes SMTP DANE ergänzen den Transportschutz.
+Dieses Repository stellt die MTA-STS-Richtlinie für meine E-Mail-Domain bereit. Die E-Mail-Plattform ist **Microsoft 365 (Exchange Online)**, die Richtlinie liegt auf **Cloudflare Pages** (seit dem 27. Dezember 2026). Die DNS-Zone bleibt bei IONOS; DNSSEC und eingehendes SMTP DANE ergänzen den Transportschutz.
 
 - Richtlinie (direkt, maschinenlesbar): https://mta-sts.adriandylanwulf.de/.well-known/mta-sts.txt
 - Projekt: https://github.com/adriandylanwulf/mta-sts
 
 ## Aktueller Stand
 
-Stand der Prüfung: 27. Dezember 2026 (MEZ). Die Umstellung von Google Workspace auf Microsoft 365 erfolgte am 22. Dezember 2026. Die produktive Richtlinie war zu diesem Zeitpunkt bereits auf Microsoft umgestellt; hier ist ihre Dokumentation nachgezogen.
+Stand der Prüfung: 27. Dezember 2026 (MEZ). Die Umstellung von Google Workspace auf Microsoft 365 erfolgte am 22. Dezember 2026. Die produktive Richtlinie war zu diesem Zeitpunkt bereits auf Microsoft umgestellt. Am 27. Dezember 2026 wurde ihre Bereitstellung ohne Änderung der Policy-Bytes von GitHub Pages zu Cloudflare Pages migriert.
 
 ```text
 version: STSv1
@@ -30,9 +30,15 @@ _mta-sts.adriandylanwulf.de. TXT "v=STSv1; id=202612220845"
 
 Der bestehende Wert ist gültig. Reine Dokumentationsänderungen erfordern keine neue Policy-ID.
 
-GitHub Pages liefert die Website aus dem Projekt aus; der Custom Domain-Eintrag `CNAME` im Repository lautet `mta-sts.adriandylanwulf.de`. Die produktive DNS-Auflösung der Policy-Subdomain liefert aktuell A- und AAAA-Einträge von GitHub Pages; ein öffentlicher CNAME-Record war nicht sichtbar. Diese funktionierende Zuordnung, DNSSEC und die Microsoft-MX-Einträge werden durch dieses Projekt nicht geändert. Falls die Pages-Zuordnung je neu eingerichtet werden muss, sind die aktuellen GitHub-Dokumentation und die im Pages-Dialog ausgewiesenen Zielwerte maßgeblich; die `CNAME`-Datei im Repository ist kein DNS-Record.
+Die DNS-Zone bleibt unverändert bei IONOS. Der DNS-Eintrag der Policy-Subdomain verweist seit der Migration auf Cloudflare Pages:
 
-`.nojekyll` erlaubt GitHub Pages, den versteckten Ordner `.well-known` unverändert mit auszuliefern. Die Startseite und die benutzerdefinierte 404-Seite führen Browser per HTML/JavaScript zur Richtlinie; sie sind keine HTTP-Weiterleitung und kein Ersatz für den festen HTTPS-Endpunkt. Ein nicht vorhandener Pfad behält Status 404.
+```dns
+mta-sts.adriandylanwulf.de. CNAME mta-sts-9hj.pages.dev.
+```
+
+Cloudflare Pages baut automatisch aus dem Produktions-Branch `main` mit `sh build-pages.sh` (Framework: keine, Ausgabeverzeichnis: `public`). Der Build kopiert die unveränderte Quelldatei `.well-known/mta-sts.txt` in das Ausgabeverzeichnis und prüft die Byte-Gleichheit. Die HTTP-Header in `public/_headers` setzen für die Policy den MIME-Typ `text/plain`. Die kanonische Richtlinie bleibt durch `public/_routes.json` von Pages Functions ausgenommen. Alle anderen Pfade leiten per HTTP 302 zur Policy weiter.
+
+Die historischen GitHub-Pages-Dateien `CNAME`, `.nojekyll`, `index.html` und `404.html` werden während des DNS-TTL-Übergangs als Rückfallmöglichkeit erhalten. Nach Ablauf der alten DNS-Caches wird GitHub Pages nicht länger als öffentliche Bereitstellung benötigt. DNSSEC, MX und TXT-ID bleiben von der Migration unberührt.
 
 ## Prüfen
 
@@ -44,7 +50,7 @@ python3 validate_policy.py --self-test
 python3 validate_policy.py --live
 ```
 
-Der Offline-Test vergleicht Policy-Datei, README-Beispiel und erwarteten aktuellen Microsoft-MX, prüft die Syntax sowie die Pages-Dateien. Der Live-Test prüft zusätzlich HTTPS mit regulärer Zertifikatsprüfung, Status 200 ohne Redirect, Content-Type text/plain, identische Policy-Bytes und die öffentlich aufgelösten MX/TXT-Werte. Er versendet keine E-Mail und verändert kein DNS.
+Der Offline-Test vergleicht Policy-Datei, README-Beispiel und erwarteten aktuellen Microsoft-MX, prüft die Syntax sowie die Cloudflare- und historischen GitHub-Pages-Dateien. Der Live-Test prüft zusätzlich HTTPS mit regulärer Zertifikatsprüfung, Status 200 ohne Redirect, Content-Type text/plain, identische Policy-Bytes und die öffentlich aufgelösten MX/TXT-Werte. Er versendet keine E-Mail und verändert kein DNS.
 
 Weitere manuelle Kontrollen:
 
@@ -67,8 +73,8 @@ Bei einer späteren geplanten MX- oder Policy-Änderung müssen die betroffenen 
 - [RFC 8461: SMTP MTA Strict Transport Security](https://www.rfc-editor.org/rfc/rfc8461)
 - [RFC 8460: SMTP TLS Reporting](https://www.rfc-editor.org/rfc/rfc8460)
 - [Microsoft Learn: SMTP DANE mit DNSSEC in Exchange Online](https://learn.microsoft.com/en-us/exchange/security-and-compliance/how-dane-secures-email)
-- [GitHub Pages: Eigene Domain verwalten](https://docs.github.com/de/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site)
-- [GitHub Pages: HTTPS absichern](https://docs.github.com/de/pages/getting-started-with-github-pages/securing-your-github-pages-site-with-https)
+- [Cloudflare Pages: Eigene Domains](https://developers.cloudflare.com/pages/platform/custom-domains/)
+- [Cloudflare Pages: Functions Routing](https://developers.cloudflare.com/pages/functions/routing/)
 
 ## Lizenz
 
