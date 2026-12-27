@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "buildCommand": "mkdir -p vercel-static/.well-known && cp .well-known/mta-sts.txt vercel-static/.well-known/mta-sts.txt && cmp .well-known/mta-sts.txt vercel-static/.well-known/mta-sts.txt",
+  "buildCommand": "mkdir -p vercel-static/.well-known && cp .well-known/mta-sts.txt vercel-static/.well-known/mta-sts.txt",
   "outputDirectory": "vercel-static",
   "headers": [
     {
