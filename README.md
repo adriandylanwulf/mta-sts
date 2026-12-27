@@ -13,10 +13,10 @@ Stand der Prüfung: 27. Dezember 2026 (MEZ). Die Umstellung von Google Workspace
 version: STSv1
 mode: enforce
 mx: adriandylanwulf-de.c-v1.mx.microsoft
-max_age: 2592000
+max_age: 31536000
 ```
 
-Der einzige veröffentlichte MX-Eintrag hat Priorität 0 und zeigt auf den hier genannten Microsoft-Host. `mode: enforce` verlangt bei unterstützenden sendenden Mailservern einen zur Richtlinie passenden MX und authentifiziertes STARTTLS. `max_age: 2592000` entspricht 30 Tagen. Maßgeblich sind immer die tatsächlich veröffentlichten MX-Daten und die Dateien im Repository, nicht pauschale MX-Beispiele eines Mailanbieters.
+Der einzige veröffentlichte MX-Eintrag hat Priorität 0 und zeigt auf den hier genannten Microsoft-Host. `mode: enforce` verlangt bei unterstützenden sendenden Mailservern einen zur Richtlinie passenden MX und authentifiziertes STARTTLS. `max_age: 31536000` entspricht 365 Tagen. Maßgeblich sind immer die tatsächlich veröffentlichten MX-Daten und die Dateien im Repository, nicht pauschale MX-Beispiele eines Mailanbieters.
 
 MTA-STS schützt die **eingehende SMTP-Übertragung zwischen Mailservern**, soweit die sendende Infrastruktur den Standard unterstützt. Es ersetzt keine Ende-zu-Ende-Verschlüsselung, Absenderauthentifizierung (SPF/DKIM/DMARC), Malware-Filterung oder SMTP-Submission-Sicherheit. SMTP DANE mit DNSSEC ist ein ergänzender, eigenständiger Schutzmechanismus. TLS Reporting (TLS-RPT) erlaubt die Beobachtung von Transportfehlern.
 
