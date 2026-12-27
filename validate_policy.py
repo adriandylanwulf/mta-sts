@@ -15,7 +15,7 @@ DOMAIN = "adriandylanwulf.de"
 HOST = "mta-sts." + DOMAIN
 PAGES_TARGET = "adriandylanwulf.pages.dev"
 URL = "https://" + HOST + "/.well-known/mta-sts.txt"
-EXPECTED = {"version": "STSv1", "mode": "enforce", "max_age": "2592000"}
+EXPECTED = {"version": "STSv1", "mode": "enforce", "max_age": "31536000"}
 EXPECTED_MX = {"adriandylanwulf-de.c-v1.mx.microsoft"}
 
 
@@ -130,7 +130,7 @@ class ValidatorTests(unittest.TestCase):
         good = (ROOT / ".well-known" / "mta-sts.txt").read_bytes()
         for bad in (
             good.replace(b"enforce", b"testing"),
-            good.replace(b"2592000", b"0"),
+            good.replace(b"31536000", b"0"),
             good.replace(b"adriandylanwulf-de.c-v1.mx.microsoft", b"mx.example.invalid"),
             good.replace(b"version: STSv1\n", b""),
             good + b"mode: enforce\n",
