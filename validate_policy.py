@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Read-only checks for this Cloudflare Pages MTA-STS policy (standard library)."""
+"""Read-only checks for this Microsoft 365 / GitHub Pages MTA-STS policy (standard library)."""
 import argparse
-import json
+import ipaddress
 import pathlib
 import re
 import ssl
@@ -13,7 +13,10 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parent
 DOMAIN = "adriandylanwulf.de"
 HOST = "mta-sts." + DOMAIN
-PAGES_TARGET = "adriandylanwulf.pages.dev"
+PAGES_A = {"185.199.108.153", "185.199.109.153", "185.199.110.153", "185.199.111.153"}
+PAGES_AAAA = {"2606:50c0:8000::153", "2606:50c0:8001::153", "2606:50c0:8002::153", "2606:50c0:8003::153"}
+DISCOVERY = "v=STSv1; id=202701012100"
+TLS_RPT = "v=TLSRPTv1; rua=mailto:8fc1085f@in.mailhardener.com"
 URL = "https://" + HOST + "/.well-known/mta-sts.txt"
 EXPECTED = {"version": "STSv1", "mode": "enforce", "max_age": "31536000"}
 EXPECTED_MX = {"adriandylanwulf-de.c-v1.mx.microsoft"}
@@ -61,19 +64,9 @@ def offline():
     require((ROOT / ".nojekyll").is_file(), "Missing .nojekyll")
     for page in ("index.html", "404.html"):
         require(URL in (ROOT / page).read_text(encoding="utf-8"), page + " links to wrong policy URL")
-    # Keep the canonical policy on the static asset route, independently of Functions.
-    routes = json.loads((ROOT / "public" / "_routes.json").read_text(encoding="utf-8"))
-    require(routes == {"version": 1, "include": ["/*"], "exclude": ["/.well-known/mta-sts.txt"]},
-            "Unexpected Pages Functions routing")
-    headers = (ROOT / "public" / "_headers").read_text(encoding="utf-8")
-    require(headers.startswith("/.well-known/mta-sts.txt\n") and
-            "Content-Type: text/plain; charset=utf-8" in headers,
-            "Missing canonical policy content type")
-    build = (ROOT / "build-pages.sh").read_text(encoding="utf-8")
-    require("cp .well-known/mta-sts.txt public/.well-known/mta-sts.txt" in build and
-            "cmp .well-known/mta-sts.txt public/.well-known/mta-sts.txt" in build,
-            "Build must copy and compare the original policy bytes")
-    print("PASS: syntax, expected Microsoft MX, README and Pages files")
+    require(DISCOVERY in readme and TLS_RPT in readme, "README lacks current discovery/TLS-RPT values")
+    require(all(addr in readme for addr in PAGES_A | PAGES_AAAA), "README lacks GitHub Pages addresses")
+    print("PASS: syntax, expected Microsoft MX, README and GitHub Pages files")
     return policy
 
 
@@ -100,29 +93,39 @@ def live(local_policy):
         remote = response.read(65537)
     parse_policy(remote)
     require(remote == local_policy, "Live policy bytes differ from repository")
-    mx = set()
-    for line in dig("MX", DOMAIN):
-        parts = line.split()
-        require(len(parts) == 2 and parts[0].isdigit(), "Unexpected MX result: " + line)
-        mx.add(parts[1].lower().rstrip("."))
-    require(mx == EXPECTED_MX, "Public DNS MX targets differ from policy: " + repr(sorted(mx)))
-    # Check authoritative CNAME, not an old recursive cache during migration.
+    # Query every authoritative nameserver to avoid stale recursive caches.
     nameservers = dig("NS", DOMAIN)
     require(bool(nameservers), "Could not resolve authoritative nameservers")
-    targets = {line.lower().rstrip(".") for line in dig("@" + nameservers[0], "CNAME", HOST)}
-    require(targets == {PAGES_TARGET}, "Authoritative Pages CNAME differs: " + repr(sorted(targets)))
-    # dig renders one TXT RR as quoted chunks, which must be joined without spaces.
-    records = ["".join(re.findall(r'"([^"]*)"', line)) for line in dig("TXT", "_mta-sts." + DOMAIN)]
-    records = [line for line in records if line.startswith("v=STSv1")]
-    require(len(records) == 1, "Expected exactly one MTA-STS discovery record")
-    match = re.fullmatch(r"v=STSv1;\s*id=([A-Za-z0-9]{1,32});?", records[0])
-    require(match is not None, "Invalid MTA-STS TXT version or ID")
-    print("PASS: HTTPS 200, text/plain, identical bytes, public MX match")
-    print("PASS: authoritative Pages CNAME " + PAGES_TARGET)
-    print("PASS: MTA-STS discovery ID " + match.group(1))
+    for server in nameservers:
+        prefix = ("@" + server,)
+        mx = set()
+        for line in dig(*prefix, "MX", DOMAIN):
+            parts = line.split()
+            require(len(parts) == 2 and parts[0] == "0", "Unexpected MX result: " + line)
+            mx.add(parts[1].lower().rstrip("."))
+        require(mx == EXPECTED_MX, server + ": Microsoft DNS MX differs: " + repr(sorted(mx)))
+        for rrtype, expected in (("A", PAGES_A), ("AAAA", PAGES_AAAA)):
+            addresses = {str(ipaddress.ip_address(line)) for line in dig(*prefix, rrtype, HOST)}
+            require(addresses == expected, server + ": GitHub Pages " + rrtype + " differs: " + repr(sorted(addresses)))
+        require(not dig(*prefix, "CNAME", HOST), server + ": unexpected CNAME")
+        records = txt_records(dig(*prefix, "TXT", "_mta-sts." + DOMAIN), "v=STSv1")
+        require(records == [DISCOVERY], server + ": MTA-STS discovery differs: " + repr(records))
+        tls = txt_records(dig(*prefix, "TXT", "_smtp._tls." + DOMAIN), "v=TLSRPTv1")
+        require(tls == [TLS_RPT], server + ": TLS-RPT destination differs: " + repr(tls))
+        print("PASS: " + server + " Microsoft MX, GitHub Pages A/AAAA, MTA-STS ID and TLS-RPT")
+    print("PASS: HTTPS 200, text/plain, identical bytes")
+
+
+def txt_records(lines, version):
+    """Join quoted chunks of each TXT RR, then select the versioned record."""
+    records = ["".join(re.findall(r'"([^"]*)"', line)) for line in lines]
+    return [record for record in records if record.startswith(version)]
 
 
 class ValidatorTests(unittest.TestCase):
+    def test_txt_records(self):
+        self.assertEqual(txt_records(['"v=STSv1; " "id=202701012100"', '"v=spf1 -all"'], 'v=STSv1'), [DISCOVERY])
+
     def test_correct_policy(self):
         self.assertEqual(parse_policy((ROOT / ".well-known" / "mta-sts.txt").read_bytes()), EXPECTED_MX)
 
